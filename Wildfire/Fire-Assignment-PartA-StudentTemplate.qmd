@@ -1,7 +1,7 @@
 ---
 title: "Wildfire"
 subtitle: "Part A: Explore and Wrangle"
-author: "YOUR NAME"
+author: "Mackenzie Foster"
 date: today
 format: 
   html:
@@ -28,8 +28,11 @@ Use the supplied 🎯 goals and ✅ checks as you work. Write one or two sentenc
 #| message: false
 #| warning: false
 # ⚡ Code
-____ # 1. e.g., load any needed package(s)
-____ # 2. read whp_raw_sample.csv into county_raw
+library(readr)
+library(dplyr)
+# setwd("C:/Users/macky/Documents/Intro_to_R/github-practice/Wildfire")
+county_raw <- 
+  read.csv("whp_raw_sample.csv") # Loaded via console using the same command.
 ```
 
 ✅ **Quick check:** Inspect the column names and types, then count the rows. Use the two supplied checks or choose your own structural checks.
@@ -40,6 +43,12 @@ dplyr::glimpse(county_raw)
 
 nrow(county_raw)
 ```
+**Glossary:**
+- `whp` = Wildfire Hazard Potential, where higher is a greater relative hazard.
+- `county` = County name. e.g, Idaho, Twin Falls, etc.
+- `county_fips` = The county's 3-digit FIPS code. Idaho's state code, 16, can be included for a 5-digit FIPS, e.g., changing 049 to 16049.
+- `cell_area_km2` = The area represented by a sampled cell in square kilometers (240 m x 240 m).
+
 
 ### Task 2 {#task-2}
 
@@ -48,12 +57,24 @@ nrow(county_raw)
 🎯 Create **`county_summary`** with the row count, the number of missing WHP values, and the minimum and maximum cell areas.
 
 ```{r}
-# ⚡ Code
-____ # Summarize county_raw and store the result as county_summary
-____ # Count the rows (n_rows)
-____ # Count the missing WHP values (n_na_whp)
-____ # Find the minimum cell area (min_area)
-____ # Find the maximum cell area (max_area)
+# This was my first attempt from scratch. I wrote the original piping in a way that it created a data frame with 0 columns, but otherwise reported the same values as the adjusted attempt below.
+
+# Code #1
+# county_summary %>%
+#  summarize(rows = nrow(county_raw),
+#            missing_values = sum(is.na(county_raw$whp)),
+#            minimum_area = min(county_raw$cell_area_km2),
+#            maximum_area = max(county_raw$cell_area_km2)
+#  )
+
+# Code #2
+county_summary <- county_raw %>%
+  summarize(
+    n_rows = n(),
+    n_na_whp = sum(is.na(whp)),
+    min_area = min(cell_area_km2),
+    max_area = max(cell_area_km2)
+  )
 ```
 
 ✅ **Quick check:** Display `county_summary` and check that it has one row with the four audit values.
@@ -63,9 +84,8 @@ ____ # Find the maximum cell area (max_area)
 knitr::kable(county_summary)
 ```
 
-🗣 **Add Comments:** What do the missing-WHP count and the range of cell areas tell you about the data you will use in the next tasks? Use your `county_summary` results.
+**🗣:** The data summary suggests there are no missing `whp` counts. However, it may be more meaningful to count a value of `whp = 0` as a missing entry instead, as it is unlikely for the potential of a wildfire to be absolutely `0` or `null`. The `min_area` of `{r} county_summary$min_area` and `max_area` of `{r} county_summary$max_area` suggests the cells are relatively consistent in size with only slight variation.
 
-Your comment: ____________________________
 
 ### Task 3 {#task-3}
 
@@ -74,11 +94,12 @@ Your comment: ____________________________
 🎯 Use `stats::quantile()` to find eight WHP cut points in `county_raw`. Store them as **`e`**.
 
 ```{r}
-# ⚡ Code
-____ # Store the WHP cut points as e
-____ # Use the whp column in county_raw
-____ # Specify the probs vector
-____ # Ignore missing WHP values
+# Code
+e <- stats::quantile(                            # Store the WHP cut points as e
+  county_raw$whp,                                # Use the whp column in county_raw
+  probs = c(0,0.25,0.50,0.75,0.90,0.95,0.99,1),  # Specify the probs vector
+  na.rm = TRUE                                   # Ignore missing WHP values
+)
 ```
 
 ✅ **Quick check:** Print `e` and check that it contains eight values ordered from smallest to largest.
@@ -87,6 +108,7 @@ ____ # Ignore missing WHP values
 # ✅ Quick check
 e
 ```
+
 
 ### Task 4 {#task-4}
 
@@ -97,24 +119,36 @@ e
 ✔️ In `filter()`, you used `&` to join two comparisons so both had to be true. The same kind of test works in `case_when()`. In `filter()`, the test helps decide which rows to keep. Here, it helps decide which label each cell gets.
 
 ```{r}
-# ⚡ Code
-____ # 1. assign county_cats and pipe county_raw into it
-____ # 2. use mutate() to create Category
-____ # 3. with case_when() and e[ ] bounds
-____ # 4. convert Category to an ordered factor with the specified levels
+# Code
+county_cats <- county_raw %>%
+  mutate(
+    Category = case_when(
+      whp >= e[1] & whp < e[2] ~ "Very Low", 
+      whp >= e[2] & whp < e[3] ~ "Low",
+      whp >= e[3] & whp < e[4] ~ "Moderate",
+      whp >= e[4] & whp < e[5] ~ "High",
+      whp >= e[5] & whp < e[6] ~ "Very High",
+      whp >= e[6] & whp < e[7] ~ "Extreme",
+      whp >= e[7] & whp <= e[8] ~ "Ultra (Top 1%)",
+    TRUE ~ NA_character_ # I am really confused why it's equal to "NA_character_", what does that mean? How does this work? There aren't any missing values, so what's the point of this? Is it more future proofing?
+    ),
+    Category = factor(
+      Category, 
+      levels = c("Very Low", "Low", "Moderate", "High", "Very High", "Extreme", "Ultra (Top 1%)"),
+      ordered = TRUE
+    )
+  )
 ```
 
 ✅ **Quick check:** Inspect the counts by category. You can also check the structure of `Category` to confirm that it is an ordered factor.
 
 ```{r}
 # ✅ Quick check
-____ # e.g., count() or table()
-____ # optional: str() or glimpse()
+table(county_cats$Category)
 ```
 
-🗣 **Add Comments:** If a cell's WHP is exactly the 90th percentile, which category does your code assign? Explain which comparison places it there.
+**🗣:** If a cell's `WHP` is exactly the 90th percentile, it'll fall into the `"Very High"` category. This is because it falls into the function `whp >= e[5] & whp < e[6]` as it is at least in `e[5]` (the 90th percentile) and less than `e[6]` (the 95th percentile).
 
-Your comment: ____________________________
 
 ### Task 5 {#task-5}
 
@@ -125,22 +159,25 @@ Your comment: ____________________________
 ✔️ In Task 2, you summarized all the sampled cells together. Here, `group_by(Category)` tells `summarize()` to work on each category separately. Notice what changes: each row of the summary now describes one category.
 
 ```{r}
-# ⚡ Code
-____ # 1. store prob_tbl and pipe county_cats into it
-____ # 2. group_by()
-____ # 3. summarize()
-____ # 4. mutate()
-____ # 5. select()
+# Code
+prob_tbl <- county_cats %>%
+  group_by(Category) %>%
+  summarize(
+    area_km2 = sum(cell_area_km2),
+    n_cells = n(),
+    .groups = "drop",
+  ) %>%
+mutate(Probability = area_km2 / sum(area_km2)) %>%
+select(Category, Probability, area_km2, n_cells)
 ```
 
 ✅ **Quick check:** Inspect `prob_tbl` and check that the sampled area shares sum to about 1.
 
 ```{r}
 # ✅ Quick check
-____ # print prob_tbl
-____ # Check that the sampled area shares sum to about 1
+print(prob_tbl) # print prob_tbl
+sum(prob_tbl$Probability) # Check that the sampled area shares sum to about 1 
+  # I don't understand what this second question means? Are you asking if all the probabilities, when summed, add up to about 1?
 ```
 
-🗣 **Add Comments:** Choose one category. What does its `Probability` value tell you, and what total area did you use as the denominator?
-
-Your comment: ____________________________
+**🗣:** The `Probability` of an area having a wildfire hazard potential of `Very Low`, `Low`, and `Moderate` are all shared at about `0.250` or a 25% chance, affecting a relatively equal 2160 `area_km2`. This suggests that most of Idaho has a relatively low chance of being subject to wildfire, with risk level being negatively correlated with area. Therefore, the most at risk area in `Ultra (Top 1%)` only represents about `0.01` or 1% of Idaho's land. 
