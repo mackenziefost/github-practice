@@ -12,7 +12,7 @@ format:
     embed-resources: true
 ---
 
-# Set-up
+# Packages
 
 ```{r}
 #| eval: false
@@ -28,8 +28,106 @@ library(dplyr)
 library(ggplot2)
 ```
 
+
+# Practice Space
+
+## Quick Recall
+
 **The default argument for `ggplot()`** is `ggplot(data = NULL, mapping = aes(), ..., environment = parent.frame())`.
 - `data` specifies the dataset to use for the plot.
 - `mapping` specifies the list of aesthetic mappings to use for plot.
 - `...` other arguments, but not currently used.
 - `environment` deprecated code used prior to tidy evaluation.
+
+
+## Scatterplot
+**🎯:** Create a scatterplot from the built-in `iris` dataset, and save it in an object called `Pretty_Flowers`. Put sepal length on the horizontal axis and petal length on the vertical axis. Color the points by species so that each species has a different color. Make the points moderately large so they are easy to see. Finally, label the x-axis as “Sepal Length (cm)” and the y-axis as “Petal Length (cm)”.
+
+```{r}
+# Code
+Pretty_Flowers <- iris %>%
+  ggplot(aes(x = Sepal.Length, y = Petal.Length, color = Species)) +
+  geom_point(size = 3) +
+  xlab("Sepal Length (cm)") +
+  ylab("Petal Length (cm)")
+```
+
+```{r}
+# Check
+class(Pretty_Flowers)
+Pretty_Flowers
+```
+**🗣:** The `Pretty_Flowers` **scatterplot** shows the Petal Length (cm) and Sepal Length (cm) for three species of flowers. The scatterplot shows that `setosa` flowers are smaller, compared to the mid-sized `versicolor` and the larger `virginica`, comparatively.
+
+
+## Boxplot: Group Comparison
+**🎯:** Create a boxplot from the built-in iris dataset and store it in an object called `Petal_Spread`. Put species on the horizontal axis and petal width on the vertical axis. For each species, draw a separate boxplot showing the spread and typical values of petal width. Fill each box with a different color according to species, but remove the legend so only the colored boxplots and axis labels indicate which species is which.
+
+```{r}
+# Code
+Petal_Spread <- iris %>%
+  ggplot(aes(x = Species, y = Petal.Width, fill = Species)) +
+  geom_boxplot(show.legend = FALSE)
+```
+
+```{r}
+# Check
+class(Petal_Spread)
+Petal_Spread
+```
+**🗣:** `virginica` appears to have the widest petal spread, compared to `versicolor` and `setosa` respectively. In a table of values, one would need to **range** between the smallest and largest numbers; here, in a **boxplot**, that range is easily represented visually.
+
+
+## Density plot: split + transparency
+**🎯:** Create a density plot using the built-in `CO2` dataset and store the plot in an object called `CO2_Graph`. The `Type` column identifies plant origin: Quebec or Mississippi. Put CO2 uptake on the horizontal axis. Use plant type to define separate smooth curves, so each plant type has its own density curve filled with a different color. Make the filled areas partially transparent so the curves can overlap and still be visible where they intersect. Finally, add the title “CO2 Uptake by Plant Type” (use `ggtitle()`) at the top of the plot.
+
+```{r}
+# Code
+CO2_Graph <- CO2 %>%
+  ggplot(aes(x = uptake, fill = Type)) +
+  geom_density(alpha = 0.5) +
+  ggtitle("CO2 Uptake by Plant Type")
+```
+
+```{r}
+# Check
+class(CO2_Graph)
+CO2_Graph
+```
+**🗣:** The **density plot** shows that most of the plants in `Mississippi` have an average CO2 Uptake a little below `20` and around `30`. While some plants in `Quebec` do have lower Co2 Uptake, the vast majority sit at a peak a little below `40`. The overlap suggests a diversity of plants and CO2 Uptake, even as the `density` of those plants differs.
+
+
+## Histogram vs. Density
+**🎯:** Create a graph from the `heights` dataset and save it in an object called `Tall_Density`. Put height (in inches) on the horizontal axis. Draw a histogram of heights using bars that are 1 inch wide, filled in blue with white borders. Scale the histogram so that the vertical axis shows density, not raw counts. On top of this, add a smooth density curve that shows the overall shape of the height distribution, using a dark orange line. Fill the area under that density curve with the same dark orange color, but make it partially transparent so you can still see the blue histogram bars underneath. Label the x-axis “Height (inches)” and the y-axis “Density” (Hint: See Layering geoms and use `geom_histogram()` first, then `geom_density()`.)
+
+```{r}
+# Code
+Tall_Density <- heights %>%
+  ggplot(aes(x = height)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 binwidth = 1,
+                 fill      = "blue",
+                 color     = "white") +
+  geom_density(color     = "darkorange",
+               fill      = "darkorange",
+               alpha     = 0.3,
+               linewidth = 1) +
+  xlab("Height (inches)") +
+  ylab("Density")
+```
+
+```{r}
+# Check
+class(Tall_Density)
+Tall_Density
+```
+
+```{r}
+head(heights)
+nrow(heights)
+```
+**🗣:** In this **histogram**, the plot shows the absolute range of values of Height (inches) in the dataset. The layered **density curve** allows us to see how where those heights are largely concentrated in the data. It softens the two peaks that would be categorised based on `Male` and `Female` in the dataset to show a combined average height.
+
+
+## Final Reflection
+**📝:** **Density curves** are useful when you want to be able to see where the majority of the data is aggregated. However, they have a tendency to erase outliers (e.g., as in the **## Histogram vs. Density** section) that a **histogram** would otherwise show. Density curves are useful for population-level statistics, but should be accompanied by finer points that examine the peaks to explain why they might exist.
