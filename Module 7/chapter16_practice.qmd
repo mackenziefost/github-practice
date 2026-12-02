@@ -1,0 +1,35 @@
+---
+title: "Chapter 16 Practice"
+subtitle: "Visualising Data"
+author: "Mackenzie Foster"
+date: today
+format: 
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    code-fold: false
+    embed-resources: true
+---
+
+# Set-up
+
+```{r}
+#| eval: false
+#| include: false
+install.packages("dslabs")
+install.packages("dplyr")
+install.packages("ggplot2")
+```
+
+```{r}
+library(dslabs)
+library(dplyr)
+library(ggplot2)
+```
+
+**The default argument for `ggplot()`** is `ggplot(data = NULL, mapping = aes(), ..., environment = parent.frame())`.
+- `data` specifies the dataset to use for the plot.
+- `mapping` specifies the list of aesthetic mappings to use for plot.
+- `...` other arguments, but not currently used.
+- `environment` deprecated code used prior to tidy evaluation.
