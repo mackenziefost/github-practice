@@ -86,7 +86,7 @@ Petal_Spread
 CO2_Graph <- CO2 %>%
   ggplot(aes(x = uptake, fill = Type)) +
   geom_density(alpha = 0.5) +
-  xlab("CO2 Uptake by Plant Type")
+  ggtitle("CO2 Uptake by Plant Type")
 ```
 
 ```{r}
@@ -105,7 +105,7 @@ CO2_Graph
 Tall_Density <- heights %>%
   ggplot(aes(x = height)) +
   geom_histogram(aes(y = after_stat(density)),
-                 linewidth = 1,
+                 binwidth = 1,
                  fill      = "blue",
                  color     = "white") +
   geom_density(color     = "darkorange",
