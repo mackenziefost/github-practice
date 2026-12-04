@@ -30,7 +30,6 @@ Use the supplied 🎯 goals and ✅ checks as you work. Write one or two sentenc
 # ⚡ Code
 library(readr)
 library(dplyr)
-# setwd("C:/Users/macky/Documents/Intro_to_R/github-practice/Wildfire")
 county_raw <- 
   read.csv("whp_raw_sample.csv") # Loaded via console using the same command.
 ```
